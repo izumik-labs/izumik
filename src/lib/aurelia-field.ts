@@ -139,6 +139,38 @@ export function selectNodeToFadeOut(
   return eligible[idx].id;
 }
 
+export const REFERENCE_BASE_RADIUS = 148;
+const MIN_BASE_RADIUS = 76;
+
+export interface ResponsiveGridMetrics {
+  readonly baseRadius: number;
+  readonly blockSize: number;
+  readonly gap: number;
+}
+
+/**
+ * Scales blockSize and gap proportionally with baseRadius so jellyfish maintain
+ * consistent block-level resolution across desktop and mobile viewports.
+ * Snaps to 0.5px steps on high-DPI (>=2x) screens and 1px steps on 1x displays.
+ */
+export function computeResponsiveGridMetrics(
+  width: number,
+  height: number,
+  referenceBlockSize = 12,
+  referenceGap = 1,
+  dpr = 2,
+): ResponsiveGridMetrics {
+  const minSide = Math.min(Math.max(240, width), Math.max(260, height));
+  const baseRadius = clamp(minSide * 0.21, MIN_BASE_RADIUS, REFERENCE_BASE_RADIUS);
+  const scaleRatio = baseRadius / REFERENCE_BASE_RADIUS;
+  const step = dpr >= 2 ? 0.5 : 1;
+  const snap = (value: number) => Math.round(value / step) * step;
+
+  const blockSize = Math.max(4, snap(referenceBlockSize * scaleRatio));
+  const gap = referenceGap <= 0 ? 0 : Math.max(step, snap(referenceGap * scaleRatio));
+  return { baseRadius, blockSize, gap };
+}
+
 /**
  * Computes hub-to-offspring and peer-to-peer jellyfish proximity mesh edges.
  * Node 0 is treated as the central mother jellyfish; nodes 1..n-1 are offspring.
@@ -417,8 +449,10 @@ export class AureliaFieldEngine {
   private readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
   private readonly palette: AureliaPalette;
-  private readonly gap: number;
-  private readonly blockSize: number;
+  private readonly referenceGap: number;
+  private readonly referenceBlockSize: number;
+  private gap: number;
+  private blockSize: number;
 
   private running = false;
   private rafId: number | null = null;
@@ -459,8 +493,10 @@ export class AureliaFieldEngine {
     }
     this.canvas = canvas;
     this.ctx = context;
-    this.blockSize = options.blockSize ?? 12;
-    this.gap = options.gap ?? 1;
+    this.referenceBlockSize = options.blockSize ?? 12;
+    this.referenceGap = options.gap ?? 1;
+    this.blockSize = this.referenceBlockSize;
+    this.gap = this.referenceGap;
     this.palette = options.palette ?? CAERULA_OPAL_PALETTE;
 
     this.nodes = [
@@ -557,9 +593,18 @@ export class AureliaFieldEngine {
     this.canvas.height = Math.floor(this.h * this.dpr);
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
+    const metrics = computeResponsiveGridMetrics(
+      this.w,
+      this.h,
+      this.referenceBlockSize,
+      this.referenceGap,
+      this.dpr,
+    );
+    this.baseRadius = metrics.baseRadius;
+    this.blockSize = metrics.blockSize;
+    this.gap = metrics.gap;
     this.cols = Math.ceil(this.w / this.blockSize);
     this.rows = Math.ceil(this.h / this.blockSize);
-    this.baseRadius = clamp(Math.min(this.w, this.h) * 0.21, 76, 148);
 
     const scaleX = this.w / Math.max(1, prevW);
     const scaleY = this.h / Math.max(1, prevH);
@@ -1167,7 +1212,7 @@ export class AureliaFieldEngine {
     }
 
     /* Precompute curved 4-segment proximity bridges and attach active line signals */
-    const edgePad = Math.max(16, bs * 1.4);
+    const edgePad = Math.max(10, bs * 1.45);
     const preparedEdges: Array<PreparedEdge> = [];
     for (const edge of this.activeEdges) {
       const a = nodeMap.get(edge.a);
@@ -1212,8 +1257,11 @@ export class AureliaFieldEngine {
       });
     }
 
-    const lineWidth = Math.max(5.5, bs * 0.58);
+    const lineWidth = Math.max(2.6, bs * 0.58);
     const lineWidthSq = lineWidth * lineWidth;
+    const waveBand = Math.max(12, bs * 2.35);
+    const wavePad = waveBand * 2.3;
+    const pointerHalo = Math.max(24, bs * 4.6);
 
     for (let row = 0; row < this.rows; row++) {
       const wy = row * bs + bs * 0.5;
@@ -1293,17 +1341,17 @@ export class AureliaFieldEngine {
         /* Accumulate click refractive waves */
         for (let wIdx = 0; wIdx < this.waves.length; wIdx++) {
           const wv = this.waves[wIdx];
-          if (Math.abs(wx - wv.x) > wv.r + 64 || Math.abs(wy - wv.y) > wv.r + 64) {
+          if (Math.abs(wx - wv.x) > wv.r + wavePad || Math.abs(wy - wv.y) > wv.r + wavePad) {
             continue;
           }
           const distW = Math.hypot(wx - wv.x, wy - wv.y);
-          const band = Math.exp(-Math.pow((distW - wv.r) / 28, 2)) * wv.life;
+          const band = Math.exp(-Math.pow((distW - wv.r) / waveBand, 2)) * wv.life;
           waveLift += band * 0.28;
         }
 
         if (this.pointerActive && this.pointerEnergy > 0.04) {
           const pd = Math.hypot(wx - this.px, wy - this.py);
-          waveLift += Math.exp(-Math.pow(pd / 55, 2)) * 0.12 * this.pointerEnergy;
+          waveLift += Math.exp(-Math.pow(pd / pointerHalo, 2)) * 0.12 * this.pointerEnergy;
         }
 
         const totalDensity = clamp(ambient + body * 0.88 + rim * 0.34 + waveLift, 0, 1);

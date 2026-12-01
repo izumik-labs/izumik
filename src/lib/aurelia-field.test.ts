@@ -2,8 +2,10 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   CAERULA_OPAL_PALETTE,
   MAX_TOTAL_JELLYFISH,
+  REFERENCE_BASE_RADIUS,
   clamp,
   computeNetworkEdges,
+  computeResponsiveGridMetrics,
   evaluateColor,
   evaluateFilamentSignalWave,
   sampleRamp,
@@ -132,5 +134,30 @@ describe("selectNodeToFadeOut", () => {
     // Total active = 4 (ids 0, 1, 3, 4); maxTotal = 3 -> eligible are [1, 3] (0 is mother, 2 is fading-out, 4 is excludeId)
     expect(selectNodeToFadeOut(nodes, 3, 4, () => 0.0)).toBe(1);
     expect(selectNodeToFadeOut(nodes, 3, 4, () => 0.99)).toBe(3);
+  });
+});
+
+describe("computeResponsiveGridMetrics", () => {
+  it("preserves exact reference blockSize and gap on desktop viewports", () => {
+    const metrics = computeResponsiveGridMetrics(1440, 900, 12, 1, 2);
+    expect(metrics.baseRadius).toBe(REFERENCE_BASE_RADIUS);
+    expect(metrics.blockSize).toBe(12);
+    expect(metrics.gap).toBe(1);
+  });
+
+  it("scales blockSize and gap proportionally on mobile Retina displays to preserve jellyfish resolution", () => {
+    const mobile = computeResponsiveGridMetrics(390, 844, 12, 1, 2);
+    expect(mobile.blockSize).toBe(6.5);
+    expect(mobile.gap).toBe(0.5);
+
+    const blocksPerRadius = mobile.baseRadius / mobile.blockSize;
+    expect(blocksPerRadius).toBeGreaterThanOrEqual(11);
+    expect(blocksPerRadius).toBeLessThanOrEqual(13.5);
+  });
+
+  it("snaps blockSize and gap to integer CSS pixels on 1x displays", () => {
+    const narrow1x = computeResponsiveGridMetrics(390, 844, 12, 1, 1);
+    expect(narrow1x.blockSize).toBe(7);
+    expect(narrow1x.gap).toBe(1);
   });
 });
