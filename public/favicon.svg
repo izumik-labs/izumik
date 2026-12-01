@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <radialGradient id="abyss-glow" cx="50%" cy="44%" r="50%">
+      <stop offset="0%" stop-color="#3B82C4" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#1B4080" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#03050A" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#03050A" />
+  <rect
+    x="0.5"
+    y="0.5"
+    width="31"
+    height="31"
+    rx="7.5"
+    fill="url(#abyss-glow)"
+    stroke="#FFFFFF"
+    stroke-opacity="0.1"
+  />
+  <g shape-rendering="geometricPrecision">
+    <!-- Row 0: Moonlit dome apex -->
+    <rect x="8.4" y="4.4" width="3.2" height="3.2" rx="0.65" fill="#3B82C4" fill-opacity="0.55" />
+    <rect x="12.4" y="4.4" width="3.2" height="3.2" rx="0.65" fill="#EFF7FF" />
+    <rect x="16.4" y="4.4" width="3.2" height="3.2" rx="0.65" fill="#EFF7FF" />
+    <rect x="20.4" y="4.4" width="3.2" height="3.2" rx="0.65" fill="#3B82C4" fill-opacity="0.55" />
+
+    <!-- Row 1: Upper bell rim + upper opalescent clover petals -->
+    <rect x="4.4" y="8.4" width="3.2" height="3.2" rx="0.65" fill="#2B62AD" fill-opacity="0.68" />
+    <rect x="8.4" y="8.4" width="3.2" height="3.2" rx="0.65" fill="#96CAF7" />
+    <rect x="12.4" y="8.4" width="3.2" height="3.2" rx="0.65" fill="#F6CBE8" />
+    <rect x="16.4" y="8.4" width="3.2" height="3.2" rx="0.65" fill="#F6CBE8" />
+    <rect x="20.4" y="8.4" width="3.2" height="3.2" rx="0.65" fill="#96CAF7" />
+    <rect x="24.4" y="8.4" width="3.2" height="3.2" rx="0.65" fill="#2B62AD" fill-opacity="0.68" />
+
+    <!-- Row 2: Full bell equator + lower opalescent clover petals -->
+    <rect x="4.4" y="12.4" width="3.2" height="3.2" rx="0.65" fill="#96CAF7" />
+    <rect x="8.4" y="12.4" width="3.2" height="3.2" rx="0.65" fill="#4E93D6" />
+    <rect x="12.4" y="12.4" width="3.2" height="3.2" rx="0.65" fill="#DF8EC8" />
+    <rect x="16.4" y="12.4" width="3.2" height="3.2" rx="0.65" fill="#DF8EC8" />
+    <rect x="20.4" y="12.4" width="3.2" height="3.2" rx="0.65" fill="#4E93D6" />
+    <rect x="24.4" y="12.4" width="3.2" height="3.2" rx="0.65" fill="#96CAF7" />
+
+    <!-- Row 3: Translucent bell margin -->
+    <rect x="4.4" y="16.4" width="3.2" height="3.2" rx="0.65" fill="#1B4080" />
+    <rect x="8.4" y="16.4" width="3.2" height="3.2" rx="0.65" fill="#946CE0" fill-opacity="0.88" />
+    <rect x="12.4" y="16.4" width="3.2" height="3.2" rx="0.65" fill="#5EA6E5" />
+    <rect x="16.4" y="16.4" width="3.2" height="3.2" rx="0.65" fill="#5EA6E5" />
+    <rect x="20.4" y="16.4" width="3.2" height="3.2" rx="0.65" fill="#946CE0" fill-opacity="0.88" />
+    <rect x="24.4" y="16.4" width="3.2" height="3.2" rx="0.65" fill="#1B4080" />
+
+    <!-- Row 4: Flowing oral veil -->
+    <rect x="8.4" y="20.4" width="3.2" height="3.2" rx="0.65" fill="#2658A6" />
+    <rect x="12.4" y="20.4" width="3.2" height="3.2" rx="0.65" fill="#4A90D6" />
+    <rect x="16.4" y="20.4" width="3.2" height="3.2" rx="0.65" fill="#4A90D6" />
+    <rect x="20.4" y="20.4" width="3.2" height="3.2" rx="0.65" fill="#2658A6" />
+
+    <!-- Row 5: Trailing filament tips -->
+    <rect x="8.4" y="24.4" width="3.2" height="3.2" rx="0.65" fill="#16336B" />
+    <rect x="20.4" y="24.4" width="3.2" height="3.2" rx="0.65" fill="#16336B" />
+  </g>
+</svg>

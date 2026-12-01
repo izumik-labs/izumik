@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: #03050a;
+  color: #edf4fc;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(141, 197, 245, 0.24);
+  color: #edf4fc;
+}
+
+@keyframes metallic-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.brand-shimmer {
+  background-image: linear-gradient(
+    112deg,
+    #9a9da3 0%,
+    #9a9da3 36%,
+    #7c7f86 40%,
+    #d6d8dc 46%,
+    #ffffff 50%,
+    #cfd1d6 54%,
+    #83868d 60%,
+    #9a9da3 64%,
+    #9a9da3 100%
+  );
+  background-size: 280% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.14));
+  animation: metallic-shimmer 5.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-shimmer {
+    animation: none;
+    background-position: 50% 50%;
+  }
+}

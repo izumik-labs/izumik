@@ -1,0 +1,15 @@
+allowBuilds:
+  esbuild: true
+  lightningcss: true
+  workerd: true
+packages:
+  - .
+onlyBuiltDependencies:
+  - esbuild
+  - lightningcss
+  - workerd
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
+overrides:
+  vite@*: "catalog:"
